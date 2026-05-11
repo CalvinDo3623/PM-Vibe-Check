@@ -1,0 +1,7 @@
+{
+  "name": "vibe-check",
+  "version": "1.0.0",
+  "schemaVersion": 1,
+  "description": "Governance starter kit for AI PMs prototyping with coding agents.",
+  "license": "MIT"
+}

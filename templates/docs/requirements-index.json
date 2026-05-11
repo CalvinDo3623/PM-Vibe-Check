@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "kitVersion": "1.0.0",
+  "categories": ["GOV", "UX"],
+  "requirements": [
+    {
+      "id": "REQ-GOV-001",
+      "title": "BRD-First Rule",
+      "status": "active",
+      "category": "GOV",
+      "summary": "Agent must read BRD/REQUIREMENTS/index before implementing."
+    },
+    {
+      "id": "REQ-GOV-002",
+      "title": "Scope Override Protocol",
+      "status": "active",
+      "category": "GOV",
+      "summary": "Out-of-scope additions require updating 5 governance docs before code."
+    },
+    {
+      "id": "REQ-GOV-003",
+      "title": "REQ-Tag Required for Code Changes",
+      "status": "active",
+      "category": "GOV",
+      "summary": "Every enforced source file must reference at least one valid REQ ID."
+    },
+    {
+      "id": "REQ-UX-001",
+      "title": "Clean UI baseline",
+      "status": "active",
+      "category": "UX",
+      "summary": "Visual polish required across all user-facing surfaces."
+    },
+    {
+      "id": "REQ-UX-002",
+      "title": "WCAG 2.1 AA accessibility target",
+      "status": "active",
+      "category": "UX",
+      "summary": "All UI-touching changes verified against Accessibility-Checklist.md."
+    }
+  ]
+}
