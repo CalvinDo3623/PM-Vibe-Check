@@ -1,8 +1,8 @@
-<!-- Vibe Check kit v1.0.0 — REQUIREMENTS template -->
+<!-- Vibe Check kit v1.1.0 - REQUIREMENTS template -->
 
 # Engineering Requirements — {{PROJECT_NAME}}
 
-> Detailed specs per REQ ID. Sister document to `docs/BRD.md` (which captures intent and scope) and `docs/Traceability.md` (which maps REQs to files).
+> Detailed specs per REQ ID. Sister document to `docs/BRD.md` (intent and scope), `docs/PRD.md` (product behavior), and `docs/Traceability.md` (source mappings).
 
 ---
 
@@ -44,7 +44,7 @@ Every file under enforcement scope must contain at least one valid REQ ID commen
 
 ## UX Requirements
 
-### REQ-UX-001 — Clean UI Baseline
+### REQ-UX-001 — Clean UI baseline
 **Type:** UX
 **Status:** Active
 
@@ -56,7 +56,7 @@ All user-facing surfaces must meet:
 
 **Verification:** Manual UX review per page.
 
-### REQ-UX-002 — WCAG 2.1 AA
+### REQ-UX-002 — WCAG 2.1 AA accessibility target
 **Type:** UX
 **Status:** Active
 
@@ -81,7 +81,7 @@ Minimum bar:
 <!--
 ## Wizard Requirements
 
-### REQ-WIZ-001 — Step 1: Audience selection
+### REQ-FLOW-001 — Step 1: Audience selection
 **Type:** Feature
 **Status:** Approved
 **Inputs:** Audience type, segment filters

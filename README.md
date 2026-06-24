@@ -26,8 +26,8 @@ Three lightweight layers you can adopt all together or à la carte:
 | Layer | What it does |
 |---|---|
 | **Agent contract** | Tells your AI agent the rules of engagement. Reads BRD before coding. Refuses scope creep without explicit override. Maps every change to a requirement ID. |
-| **Living docs** | A small set of markdown files (BRD, Requirements, Traceability, Decisions, Out-of-Scope, Accessibility) that stay in sync with code as you build. |
-| **Build-time enforcement** | A zero-dependency Node script that fails your build if code lacks requirement tags, docs drift, or scope changes weren't documented. |
+| **Living docs** | A small set of markdown files (BRD, PRD, Requirements, Traceability, Decisions, Out-of-Scope, Accessibility) that stay in sync with code as you build. |
+| **Configurable enforcement** | A zero-dependency Node script that validates requirement tags, registry integrity, exact source mappings, requirement contracts, decisions, and scope logs. |
 
 ## What it looks like in practice
 
@@ -68,7 +68,15 @@ Requires Node.js 18+.
 node /path/to/vibe-check/init.mjs
 ```
 
-The script asks 4–5 questions, copies and customizes files automatically, and wires up npm scripts.
+The script asks a few setup questions, copies and customizes files automatically, and lets you choose manual, build, or strict enforcement.
+
+For repeatable or CI-driven setup, provide an answers file:
+
+```bash
+node /path/to/vibe-check/init.mjs --config ./vibe-check.answers.json --target .
+```
+
+See `docs/INSTALL.md` for the answer-file schema.
 
 ---
 

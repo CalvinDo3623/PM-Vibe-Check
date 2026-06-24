@@ -1,4 +1,4 @@
-<!-- Vibe Check kit v1.0.0 — Accessibility Checklist template -->
+<!-- Vibe Check kit v1.1.0 - Accessibility Checklist template -->
 
 # Accessibility Checklist — {{PROJECT_NAME}}
 

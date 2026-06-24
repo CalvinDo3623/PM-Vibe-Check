@@ -14,13 +14,13 @@ Worked scenarios showing Vibe Check in action. These use a fictional reference p
 >
 > **Agent:** Before I implement, I checked the governance docs:
 >
-> - `docs/BRD.md` defines the wizard as 4 steps (REQ-WIZ-001 through REQ-WIZ-004).
+> - `docs/BRD.md` defines the flow as 4 steps (REQ-FLOW-001 through REQ-FLOW-004).
 > - `docs/REQUIREMENTS.md` has no section for adaptive follow-up questions.
 > - `docs/requirements-index.json` confirms no matching REQ.
 >
 > This is **out of scope** as currently defined. Two options:
 >
-> 1. **Scope override.** I'll create REQ-WIZ-005, update BRD/REQUIREMENTS/Traceability/Decisions, then implement.
+> 1. **Scope override.** I'll create REQ-FLOW-005, update BRD/PRD/REQUIREMENTS/Traceability/Decisions, then implement.
 > 2. **Log and skip.** I'll add an entry to `Out-of-Scope.md` and we move on.
 >
 > Which do you want?
@@ -38,21 +38,21 @@ Worked scenarios showing Vibe Check in action. These use a fictional reference p
 1. **Adds to `requirements-index.json`:**
    ```json
    {
-     "id": "REQ-WIZ-005",
+     "id": "REQ-FLOW-005",
      "title": "AI-Generated Follow-Up Questions",
      "status": "approved",
-     "category": "WIZ"
+     "category": "FLOW"
    }
    ```
 
 2. **Adds a row to the BRD's Functional Requirements table:**
    ```
-   | REQ-WIZ-005 | AI follow-up questions | Approved |
+   | REQ-FLOW-005 | AI follow-up questions | Approved |
    ```
 
 3. **Adds to BRD's Scope Changes log:**
    ```
-   2026-05-08 — Added REQ-WIZ-005 to support AI-generated follow-up
+   2026-05-08 — Added REQ-FLOW-005 to support AI-generated follow-up
    questions. Approved by PM. Driven by user testing feedback.
    ```
 
@@ -60,20 +60,20 @@ Worked scenarios showing Vibe Check in action. These use a fictional reference p
 
 5. **Adds a DEC entry to `Decisions.md`:**
    ```
-   ### DEC-007 — Use OpenAI for follow-up question generation
-   Context: REQ-WIZ-005 requires generating context-aware questions.
-   Decision: Use GPT-4o-mini via the existing OpenAI client.
+   ### DEC-007 — Use the approved generation service for follow-up questions
+   Context: REQ-FLOW-005 requires generating context-aware questions.
+   Decision: Use the project's approved generation service and client.
    Consequences: Adds API cost per session. Requires fallback when API
    is unavailable.
-   Linked: REQ-WIZ-005
+   Linked: REQ-FLOW-005
    ```
 
 6. **Adds to `Traceability.md`:**
    ```
-   | REQ-WIZ-005 | app/wizard/step-5/page.tsx, lib/ai/follow-up.ts |
+   | REQ-FLOW-005 | src/flows/step-5.tsx, src/services/follow-up.ts |
    ```
 
-7. **Only then writes the code**, with `// REQ-WIZ-005` at the top of every new file.
+7. **Only then writes the code**, with `// REQ-FLOW-005` at the top of every new file.
 
 **What just happened:** Two months from now, anyone — including the PM — can ask "why does step 5 exist?" and find the answer in 30 seconds. There is no orphan behavior.
 
@@ -94,14 +94,14 @@ Vibe Check — running...
    - src/pages/debug.tsx
 
 ❌ Unknown REQ IDs referenced in code (1):
-   REQ-WIZ-099  (referenced in src/wizard/preview.tsx — does not exist
+   REQ-FLOW-099  (referenced in src/flows/preview.tsx — does not exist
                  in requirements-index.json)
 
 ❌ Implemented requirements missing from Traceability.md (1):
    - REQ-API-002
 
 ⚠️  BRD/JSON status mismatch (1):
-   - REQ-WIZ-003: BRD says "Implemented", JSON says "in-progress"
+   - REQ-FLOW-003: BRD says "Implemented", JSON says "in-progress"
 
 Vibe Check failed. 4 errors, 1 warning.
 ```
@@ -140,7 +140,7 @@ Two months later, when the PM asks "what did we say no to?" — the answer is on
 
 ## Example 5: Accessibility check before "done"
 
-**Context:** PM is about to call REQ-WIZ-002 done.
+**Context:** PM is about to call REQ-FLOW-002 done.
 
 PM invokes the accessibility prompt: `@workspace use .github/prompts/accessibility-review.prompt.md`.
 

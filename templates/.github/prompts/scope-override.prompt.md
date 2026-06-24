@@ -52,10 +52,13 @@ Add the engineering specification under the appropriate section:
 - Validation rules
 - Out-of-scope clarifications
 
-### 3d. `docs/Traceability.md`
+### 3d. `docs/PRD.md`
+Update the product workflow, states, or acceptance baseline when the new scope is user-visible.
+
+### 3e. `docs/Traceability.md`
 Add a row mapping the new REQ ID to the planned file paths (even if not yet created).
 
-### 3e. `docs/Decisions.md` (if architectural)
+### 3f. `docs/Decisions.md` (if architectural)
 If the change affects architecture, behavior, routing, or state model, add a `DEC-NNN` entry:
 ```markdown
 ### DEC-NNN — Short title
@@ -67,7 +70,7 @@ If the change affects architecture, behavior, routing, or state model, add a `DE
 
 ## Step 4 — Confirm doc updates
 
-Show the user a summary of all five (or four, if no DEC) updates. Get explicit confirmation before proceeding.
+Show the user a summary of all six (or five, if no DEC) updates. Get explicit confirmation before proceeding.
 
 ## Step 5 — Implement
 

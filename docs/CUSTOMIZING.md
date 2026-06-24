@@ -14,7 +14,7 @@ Categories are the prefixes in REQ IDs (e.g., `REQ-GOV`, `REQ-UX`, `REQ-API`).
    "categories": ["GOV", "UX", "API", "WIZ"]
    ```
 3. (Optional) Add the same category to `docs/requirements-index.json`'s `categories` array so the agent and enforcer agree.
-4. Now you can create requirement IDs like `REQ-WIZ-001`.
+4. Now you can create requirement IDs like `REQ-FEATURE-001`.
 
 The enforcer will reject any REQ ID whose category isn't in this list.
 
@@ -26,13 +26,24 @@ In `vibe-check.config.json`, the `checks` block toggles each enforcement rule:
 
 ```json
 "checks": {
+  "requireConfiguredDocs": true,
   "requireTraceabilityForImplemented": true,
+  "requireSourceTraceability": true,
+  "requirePrimarySourceTraceability": true,
+  "requireSourceFilesExist": true,
+  "requireRequirementHeadings": true,
   "requireBrdJsonStatusMatch": true,
-  "requireDecisionFormat": true
+  "brdJsonStatusSeverity": "error",
+  "requireDecisionFormat": true,
+  "decisionFormatSeverity": "error",
+  "requireOutOfScopeFormat": true,
+  "outOfScopeFormatSeverity": "error"
 }
 ```
 
-Set any to `false` to skip it. Useful when you're migrating an existing project and don't want to fix everything at once.
+Boolean checks can be set to `false`. Format checks accept `"error"`, `"warning"`, or `"off"` severity. This is useful when migrating an existing project.
+
+`emptyEnforcementSeverity` controls what happens when no source files match the configured roots. The default is `"warning"`; use `"error"` in mature repositories where an empty scan always indicates a configuration mistake.
 
 You can also run with `--warn-only` to convert all failures to warnings:
 
@@ -145,3 +156,15 @@ The minimum viable Vibe Check is:
 - `vibe-check.mjs` + config
 
 That's it. Five files. Everything else is upgrade.
+
+---
+
+## Enforcement modes
+
+The installer can wire package scripts in three ways:
+
+- `manual`: adds only `npm run vibe-check`
+- `build`: also prepends Vibe Check to the existing build script
+- `strict`: prepends it to existing dev, build, type-check, and test scripts
+
+You can change this manually later by editing `package.json`.

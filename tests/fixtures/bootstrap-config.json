@@ -1,0 +1,14 @@
+{
+  "projectName": "Fixture Project",
+  "projectType": "prototype",
+  "enforcementRoots": ["app/**"],
+  "extraCategories": ["APP"],
+  "enforcementMode": "strict",
+  "installCopilot": true,
+  "installCursor": false,
+  "installClaude": false,
+  "installAgents": true,
+  "installWorkflow": true,
+  "installHusky": false,
+  "overwrite": false
+}

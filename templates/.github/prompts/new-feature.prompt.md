@@ -10,8 +10,9 @@ Follow this workflow EXACTLY when the user requests a new feature.
 
 Open and read in order:
 1. `docs/BRD.md`
-2. `docs/REQUIREMENTS.md`
-3. `docs/requirements-index.json`
+2. `docs/PRD.md`
+3. `docs/REQUIREMENTS.md`
+4. `docs/requirements-index.json`
 
 ## Step 2 — Identify the REQ
 
@@ -28,7 +29,8 @@ Before writing code, summarize:
 - Which files will be created or modified
 - Which REQ ID(s) will tag each file
 - Any DEC entries needed in `docs/Decisions.md`
-- Any updates to `docs/Traceability.md`
+- Any updates to `docs/PRD.md`
+- Exact updates to `docs/Traceability.md`
 
 Confirm the plan with the user.
 

@@ -1,6 +1,6 @@
 # AGENTS.md — {{PROJECT_NAME}}
 
-> Powered by **Vibe Check for AI PMs** (kit version 1.0.0)
+> Powered by **Vibe Check for AI PMs** (kit version 1.1.0)
 >
 > This file follows the cross-tool `AGENTS.md` convention. It is identical in content to `.github/copilot-instructions.md`. If you only use one tool, delete the others.
 
@@ -13,9 +13,10 @@ This project uses a living governance model. Follow these rules strictly.
 Before implementing or modifying any feature, you MUST:
 
 1. Read `docs/BRD.md`
-2. Read `docs/REQUIREMENTS.md`
-3. Read `docs/requirements-index.json`
-4. Identify the requirement ID(s) that authorize the change.
+2. Read `docs/PRD.md`
+3. Read `docs/REQUIREMENTS.md`
+4. Read `docs/requirements-index.json`
+5. Identify the requirement ID(s) that authorize the change.
 
 If you cannot find a requirement covering the request, push back. Offer scope override (see §3) or log to `docs/Out-of-Scope.md`. Do NOT silently implement.
 
@@ -33,9 +34,10 @@ When the user explicitly overrides scope, update ALL of these BEFORE writing cod
 
 1. `docs/requirements-index.json` — add new REQ
 2. `docs/BRD.md` — add table row + Scope Changes entry
-3. `docs/REQUIREMENTS.md` — engineering detail
-4. `docs/Traceability.md` — planned file mapping
-5. `docs/Decisions.md` — DEC entry if architectural
+3. `docs/PRD.md` — update product workflow when applicable
+4. `docs/REQUIREMENTS.md` — engineering detail
+5. `docs/Traceability.md` — exact planned file mapping
+6. `docs/Decisions.md` — DEC entry if architectural
 
 Confirm with user, then implement.
 
@@ -45,7 +47,8 @@ Linked requirement: REQ-GOV-002
 
 - Valid REQ id(s) in file headers
 - Matches BRD scope (no extras)
-- Traceability updated
+- Exact source paths are mapped in Traceability
+- PRD updated for user-visible behavior changes
 - Status current in requirements-index.json
 - Accessibility checklist verified for UI changes
 - `node scripts/vibe-check.mjs` exits 0

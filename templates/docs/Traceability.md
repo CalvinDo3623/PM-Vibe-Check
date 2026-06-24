@@ -1,4 +1,4 @@
-<!-- Vibe Check kit v1.0.0 — Traceability template -->
+<!-- Vibe Check kit v1.1.0 - Traceability template -->
 
 # Traceability — {{PROJECT_NAME}}
 
@@ -33,4 +33,4 @@
 When implementing a new REQ:
 1. Add a row above with the REQ ID and planned file paths.
 2. After implementation, update the row with actual final paths.
-3. If a REQ touches many files, list the entry points; group helpers under a parent path (e.g., `lib/wizard/**`).
+3. List exact active source paths. The strict checker verifies file-level mappings.

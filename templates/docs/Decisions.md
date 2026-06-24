@@ -1,4 +1,4 @@
-<!-- Vibe Check kit v1.0.0 — Decisions template -->
+<!-- Vibe Check kit v1.1.0 - Decisions template -->
 
 # Decisions — {{PROJECT_NAME}}
 

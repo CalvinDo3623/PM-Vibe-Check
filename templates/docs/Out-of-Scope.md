@@ -1,4 +1,4 @@
-<!-- Vibe Check kit v1.0.0 — Out-of-Scope template -->
+<!-- Vibe Check kit v1.1.0 - Out-of-Scope template -->
 
 # Out of Scope — {{PROJECT_NAME}}
 

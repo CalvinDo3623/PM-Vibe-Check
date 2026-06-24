@@ -1,6 +1,6 @@
 # Copilot Instructions — {{PROJECT_NAME}}
 
-> Powered by **Vibe Check for AI PMs** (kit version 1.0.0)
+> Powered by **Vibe Check for AI PMs** (kit version 1.1.0)
 > https://github.com/[your-org]/vibe-check
 
 This project uses a living governance model. Follow these rules strictly. They are not optional.
@@ -11,10 +11,11 @@ This project uses a living governance model. Follow these rules strictly. They a
 
 Before implementing or modifying any feature, you MUST:
 
-1. Read `docs/BRD.md` (business scope & governance)
-2. Read `docs/REQUIREMENTS.md` (detailed engineering specs)
-3. Read `docs/requirements-index.json` (machine-readable canonical list)
-4. Identify the requirement ID(s) that authorize the change.
+1. Read `docs/BRD.md` (business scope and governance)
+2. Read `docs/PRD.md` (product workflows and acceptance baseline)
+3. Read `docs/REQUIREMENTS.md` (detailed engineering specs)
+4. Read `docs/requirements-index.json` (machine-readable canonical list)
+5. Identify the requirement ID(s) that authorize the change.
 
 If you cannot find a requirement that covers the requested behavior, you MUST push back:
 - Explain that the feature is out of scope per BRD.
@@ -48,11 +49,12 @@ If (and only if) the user explicitly says they want to override scope, you MUST 
 1. **Create a new requirement ID** (next sequential number in the appropriate category).
 2. **Update `docs/requirements-index.json`** — add the new requirement object with `status: "approved"` (unless user says `proposed`).
 3. **Update `docs/BRD.md`** — add a row to the Functional Requirements table AND an entry under "Scope Changes (Append-only)" with date, summary, and new REQ id.
-4. **Update `docs/REQUIREMENTS.md`** — add the detailed engineering specification under the appropriate section.
-5. **Update `docs/Traceability.md`** — add the planned mappings (routes/components/files).
-6. **Update `docs/Decisions.md`** — add a `DEC-NNN` entry if the change affects architecture, behavior, routing, or state model. Format: `Context / Decision / Consequences / Linked REQs`.
-7. Confirm doc updates with the user.
-8. Only then proceed with implementation.
+4. **Update `docs/PRD.md`** — update the workflow or acceptance baseline for user-visible behavior.
+5. **Update `docs/REQUIREMENTS.md`** — add the detailed engineering specification under the appropriate section.
+6. **Update `docs/Traceability.md`** — add exact planned mappings (routes/components/files).
+7. **Update `docs/Decisions.md`** — add a `DEC-NNN` entry if the change affects architecture, behavior, routing, or state model. Format: `Context / Decision / Consequences / Linked REQs`.
+8. Confirm doc updates with the user.
+9. Only then proceed with implementation.
 
 If the user does NOT want to override (just exploring), log to `docs/Out-of-Scope.md` with date, request, and reasoning.
 
@@ -66,7 +68,8 @@ A change is done only if ALL of the following are true:
 
 - It references valid REQ id(s) in the file headers.
 - It matches the BRD scope (no extra "helpful" additions).
-- `docs/Traceability.md` is updated.
+- `docs/Traceability.md` contains exact active source paths.
+- `docs/PRD.md` reflects changed workflows or acceptance behavior.
 - The status in `docs/requirements-index.json` is current (typically flipped to `implemented`).
 - For UI-touching changes: the relevant items in `docs/Accessibility-Checklist.md` are verified.
 - `node scripts/vibe-check.mjs` exits 0.

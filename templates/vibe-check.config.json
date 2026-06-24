@@ -1,5 +1,5 @@
 {
-  "kitVersion": "1.0.0",
+  "kitVersion": "1.1.0",
   "enforcement": {
     "roots": ["src/**"],
     "fileExtensions": [".ts", ".tsx", ".js", ".jsx"],
@@ -8,10 +8,13 @@
   "requirements": {
     "indexPath": "docs/requirements-index.json",
     "categories": ["GOV", "UX"],
-    "idPattern": "^REQ-[A-Z]+-\\d{3}$"
+    "idPattern": "^REQ-[A-Z]+-\\d{3}$",
+    "requiredFields": ["id", "title", "status", "category"],
+    "implementedStatuses": ["implemented", "active", "complete"]
   },
   "docs": {
     "brd": "docs/BRD.md",
+    "prd": "docs/PRD.md",
     "requirements": "docs/REQUIREMENTS.md",
     "traceability": "docs/Traceability.md",
     "decisions": "docs/Decisions.md",
@@ -19,9 +22,19 @@
     "accessibilityChecklist": "docs/Accessibility-Checklist.md"
   },
   "checks": {
+    "requireConfiguredDocs": true,
     "requireTraceabilityForImplemented": true,
+    "requireSourceTraceability": true,
+    "requirePrimarySourceTraceability": true,
+    "requireSourceFilesExist": true,
+    "requireRequirementHeadings": true,
     "requireBrdJsonStatusMatch": true,
+    "brdJsonStatusSeverity": "error",
     "requireDecisionFormat": true,
+    "decisionFormatSeverity": "error",
+    "requireOutOfScopeFormat": true,
+    "outOfScopeFormatSeverity": "error",
+    "emptyEnforcementSeverity": "warning",
     "requireKnownCategories": true
   }
 }

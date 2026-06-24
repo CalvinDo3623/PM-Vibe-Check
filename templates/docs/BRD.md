@@ -1,4 +1,4 @@
-<!-- Vibe Check kit v1.0.0 — BRD template -->
+<!-- Vibe Check kit v1.1.0 - BRD template -->
 
 # Business Requirements Document — {{PROJECT_NAME}}
 
@@ -35,10 +35,10 @@ _TODO: Write 2–4 sentences describing the project._
 | REQ-GOV-001 | BRD-First Rule | Active |
 | REQ-GOV-002 | Scope Override Protocol | Active |
 | REQ-GOV-003 | REQ-Tag Required for Code Changes | Active |
-| REQ-UX-001 | Microsoft-style clean UI baseline | Active |
+| REQ-UX-001 | Clean UI baseline | Active |
 | REQ-UX-002 | WCAG 2.1 AA accessibility target | Active |
 
-> Detailed engineering specs live in `docs/REQUIREMENTS.md`.
+> Product workflows live in `docs/PRD.md`. Detailed engineering specs live in `docs/REQUIREMENTS.md`.
 
 ### REQ-GOV-001 — BRD-First Rule
 Status: Active

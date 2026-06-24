@@ -2,10 +2,10 @@
 
 > *Vibe coding gets you a prototype. This keeps your agent honest while you build it.*
 
-**Status:** Draft for review
+**Status:** Implemented
 **Owner:** Calvin Do
-**Last updated:** 2026-05-08
-**Kit version target:** 1.0.0
+**Last updated:** 2026-06-24
+**Kit version target:** 1.1.0
 
 ---
 
@@ -46,7 +46,7 @@ The kit has three reusable layers. Users can adopt all three or just one.
 | Layer | Artifact(s) | Purpose |
 |---|---|---|
 | **Agent Contract** | `.github/copilot-instructions.md` + `.github/prompts/*` | Tells the AI agent the rules of engagement |
-| **Living Docs** | `docs/BRD.md`, `REQUIREMENTS.md`, `Traceability.md`, `Decisions.md`, `Out-of-Scope.md`, `Accessibility-Checklist.md`, `requirements-index.json` | Single source of truth for scope, behavior, and decisions |
+| **Living Docs** | `docs/BRD.md`, `PRD.md`, `REQUIREMENTS.md`, `Traceability.md`, `Decisions.md`, `Out-of-Scope.md`, `Accessibility-Checklist.md`, `requirements-index.json` | Single source of truth for scope, product behavior, engineering contracts, and decisions |
 | **Build-Time Enforcement** | `scripts/vibe-check.mjs`, `vibe-check.config.json`, GitHub Action, husky pre-commit | Mechanical verification that code and docs stay in sync |
 
 ---
@@ -59,7 +59,9 @@ vibe-check/
 ├── LICENSE                                 ← MIT
 ├── CHANGELOG.md                            ← kit version history
 ├── manifest.json                           ← { "name", "version", "schema_version" }
-├── init.mjs                                ← interactive bootstrap script
+├── init.mjs                                ← interactive/non-interactive bootstrap
+├── package.json                            ← self-test command
+├── tests/self-test.mjs                     ← end-to-end regression fixture
 │
 ├── docs/                                   ← docs ABOUT the kit itself
 │   ├── PHILOSOPHY.md                       ← why living BRD + agent contract
@@ -121,40 +123,44 @@ vibe-check/
 ```json
 {
   "name": "vibe-check",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "schemaVersion": 1,
   "description": "Governance starter kit for AI PMs prototyping with coding agents."
 }
 ```
 
-### 4.3 `init.mjs` (interactive bootstrap)
+### 4.3 `init.mjs` (interactive/non-interactive bootstrap)
 
 **Behavior:**
-1. Detect if it's being run inside a target project (cwd != kit dir).
+1. Detect if it's being run inside a target project (cwd != kit dir), or accept an explicit `--target`.
 2. Prompt for:
    - Project name
    - Project type (`prototype` / `internal-tool` / `other`) — affects default constraints
    - Enforcement scope: glob patterns for folders that need REQ tags (default: `src/**`)
    - REQ categories to seed (default: `GOV`, `UX`; user can add e.g. `WIZ`, `API`)
+   - Enforcement mode: `manual`, `build`, or `strict`
    - Install GitHub Action? (y/n)
    - Install husky pre-commit? (y/n)
 3. Copy `templates/**` into target project, substituting `{{PROJECT_NAME}}`, `{{CATEGORIES}}`, etc.
 4. Generate `vibe-check.config.json` from answers.
 5. Seed `requirements-index.json` with `REQ-GOV-001/002/003`.
 6. Add npm scripts to host `package.json` if it exists:
-   - `"vibe-check": "node scripts/vibe-check.mjs"`
-   - `"prepare": "husky"` (if husky chosen)
+   - Always add `"vibe-check": "node scripts/vibe-check.mjs"`
+   - `build` mode prepends governance to the existing build script
+   - `strict` mode prepends governance to existing dev, build, type-check, and test scripts
 7. Print a "next steps" checklist.
 
 **Implementation notes:**
 - Pure Node, no dependencies (uses `node:readline/promises`).
 - Idempotent: detects existing files, asks before overwriting.
+- Supports repeatable non-interactive setup through `--config path/to/answers.json`.
+- Accepts piped newline-delimited answers for shell automation.
 
 ### 4.4 `vibe-check.config.json` (in user's project)
 
 ```json
 {
-  "kitVersion": "1.0.0",
+  "kitVersion": "1.1.0",
   "enforcement": {
     "roots": ["src/**"],
     "fileExtensions": [".ts", ".tsx", ".js", ".jsx"],
@@ -163,10 +169,13 @@ vibe-check/
   "requirements": {
     "indexPath": "docs/requirements-index.json",
     "categories": ["GOV", "UX"],
-    "idPattern": "^REQ-[A-Z]+-\\d{3}$"
+    "idPattern": "^REQ-[A-Z]+-\\d{3}$",
+    "requiredFields": ["id", "title", "status", "category"],
+    "implementedStatuses": ["implemented", "active", "complete"]
   },
   "docs": {
     "brd": "docs/BRD.md",
+    "prd": "docs/PRD.md",
     "requirements": "docs/REQUIREMENTS.md",
     "traceability": "docs/Traceability.md",
     "decisions": "docs/Decisions.md",
@@ -174,19 +183,29 @@ vibe-check/
     "accessibilityChecklist": "docs/Accessibility-Checklist.md"
   },
   "checks": {
+    "requireConfiguredDocs": true,
     "requireTraceabilityForImplemented": true,
+    "requireSourceTraceability": true,
+    "requirePrimarySourceTraceability": true,
+    "requireSourceFilesExist": true,
+    "requireRequirementHeadings": true,
     "requireBrdJsonStatusMatch": true,
-    "requireDecisionFormat": true
+    "brdJsonStatusSeverity": "error",
+    "requireDecisionFormat": true,
+    "decisionFormatSeverity": "error",
+    "requireOutOfScopeFormat": true,
+    "outOfScopeFormatSeverity": "error",
+    "emptyEnforcementSeverity": "warning"
   }
 }
 ```
 
 ### 4.5 `templates/.github/copilot-instructions.md`
 
-Updated agent contract. Key changes vs. the current `ee-campaigns` version:
+Updated reusable agent contract. Key changes from the initial internal draft:
 
-- Versioned header: `vibe-check-version: 1.0.0`
-- References ALL governance docs (5 instead of 3)
+- Versioned header: `vibe-check-version: 1.1.0`
+- References BRD, PRD, requirements, registry, traceability, decisions, and scope log
 - Out-of-Scope logging step in the Scope Override Protocol
 - Accessibility Checklist consultation as part of Definition of Done
 - Explicit "do not invent REQ categories" rule (must exist in `requirements-index.json` `categories` array)
@@ -199,7 +218,7 @@ Four reusable prompt files invoked by the user (or referenced by the agent):
 
 | File | When to invoke | What it does |
 |---|---|---|
-| `new-feature.prompt.md` | Starting any new feature | Forces agent to walk BRD-First Rule: read BRD → REQUIREMENTS → index → identify REQ ID → only then propose code |
+| `new-feature.prompt.md` | Starting any new feature | Forces agent to read BRD → PRD → REQUIREMENTS → index → identify REQ ID → only then propose code |
 | `scope-override.prompt.md` | User explicitly wants out-of-scope work | Runs full doc-update protocol; refuses code until docs are committed |
 | `audit-traceability.prompt.md` | Periodic check | Scans codebase for REQ tags, reconciles against Traceability.md, reports drift |
 | `accessibility-review.prompt.md` | Before declaring DoD | Walks WCAG checklist against current pages |
@@ -207,7 +226,7 @@ Four reusable prompt files invoked by the user (or referenced by the agent):
 ### 4.7 `templates/docs/*` skeletons
 
 Each starts with:
-- A `<!-- Vibe Check kit v1.0.0 -->` comment
+- A `<!-- Vibe Check kit v1.1.0 -->` comment
 - Brief instructions for the human
 - The structural skeleton (tables, headings)
 - A worked example REQ-GOV row already populated
@@ -218,6 +237,8 @@ Each starts with:
 - Functional Requirements summary table (ID, title, status)
 - Scope Changes (Append-only) log
 - Non-functional constraints
+
+**`PRD.md`** — product users, workflows, states, acceptance baseline, and prototype limitations
 
 **`REQUIREMENTS.md`** — engineering-detailed specs per REQ ID
 
@@ -260,11 +281,17 @@ Generalized version of `governance-check.mjs`. Key changes:
 **Checks performed (each toggleable):**
 1. Every file under enforcement roots has at least one REQ tag
 2. Every REQ tag in code exists in `requirements-index.json`
-3. Every implemented/active requirement appears in `Traceability.md`
-4. BRD inline statuses match `requirements-index.json` statuses
-5. Decisions follow `DEC-NNN` format
-6. Out-of-Scope entries have date + reasoning
-7. REQ category portion of every ID is in `categories` array
+3. Registry IDs are unique and required fields, statuses, and categories are valid
+4. Registered primary source files exist when specified
+5. Every implemented/active requirement appears in `Traceability.md`
+6. Every enforced source file and registered primary source is mapped exactly
+7. Requirement titles align with headings in `REQUIREMENTS.md`
+8. BRD inline statuses match `requirements-index.json` statuses
+9. Decisions follow `DEC-NNN` format
+10. Out-of-Scope entries have date and reasoning
+11. REQ category portion of every ID is in `categories` array
+12. Empty enforcement scans surface at configurable severity
+13. Source paths must be mapped on the traceability row for their actual REQ tag
 
 ### 4.9 `templates/.github/workflows/vibe-check.yml`
 
@@ -315,21 +342,21 @@ How to:
 
 ### 4.14 `docs/EXAMPLES.md`
 
-Sanitized real-world walkthroughs from `ee-campaigns`:
+Sanitized, domain-neutral walkthroughs:
 - An agent pushing back on a scope-creep request
 - A scope-override that produced a clean DEC entry
 - A traceability audit that caught drift
 
-(All examples scrubbed of any Microsoft-specific terminology.)
+(All examples use domain-neutral terminology.)
 
 ---
 
 ## 5. Sanitization Rules
 
-When extracting from `ee-campaigns`, the following must NOT appear in any kit file:
+The following project-specific references must NOT appear in kit files:
 
-- ❌ "Microsoft", "ee-campaigns", "campaigns" (as a domain term), "wizard" (as a domain term)
-- ❌ Any specific REQ-WIZ examples — replace with generic REQ-FEATURE examples
+- ❌ Company, product, or source-project names
+- ❌ Source-project requirement IDs; use generic REQ-FEATURE examples
 - ❌ Any product-name placeholders → use `{{PROJECT_NAME}}` or generic `Acme`
 - ❌ Any internal tool/program names
 
@@ -337,11 +364,11 @@ When extracting from `ee-campaigns`, the following must NOT appear in any kit fi
 
 ---
 
-## 6. v1 Scope Boundaries (what's IN, what's OUT)
+## 6. v1.1 Scope Boundaries (what's IN, what's OUT)
 
 ### IN for v1
 - Full folder structure above
-- Interactive `init.mjs`
+- Interactive and config-driven `init.mjs`
 - All template docs
 - Generalized `vibe-check.mjs` with config-driven behavior
 - 4 prompt templates
@@ -350,12 +377,11 @@ When extracting from `ee-campaigns`, the following must NOT appear in any kit fi
 - MIT LICENSE
 - CHANGELOG with v1.0.0 entry
 
-### OUT for v1 (defer to v1.1+)
+### OUT after v1.1
 - npm package publication (`npx vibe-check init`)
 - Glossary / Personas templates
 - VS Code snippet pack for REQ tag insertion
 - Web dashboard / traceability graph visualizer
-- Multi-language `.cursorrules` / `AGENTS.md` / `CLAUDE.md` parallel files (v1 ships GitHub Copilot format only; doc CUSTOMIZING.md notes how to adapt)
 - Pre-built REQ category packs (e.g., "wizard kit", "API kit")
 
 ---
@@ -375,24 +401,25 @@ When you say "build it":
 
 ## 8. Acceptance Criteria
 
-v1 is done when:
+v1.1 is done when:
 
-- [ ] All files in §3 exist
-- [ ] No Microsoft/ee-campaigns-specific references remain (per §5)
-- [ ] `node init.mjs` against an empty test directory produces a working scaffolded project
-- [ ] `node scripts/vibe-check.mjs` against the scaffolded project exits 0
-- [ ] README opens with the tagline and a clear positioning statement
-- [ ] CUSTOMIZING.md explains how to extend without modifying core
-- [ ] REBUILD-PROMPT.md exists and is self-contained
+- [x] All files in §3 exist
+- [x] No source-project-specific references remain (per §5)
+- [x] `node init.mjs --config ... --target ...` produces a working scaffolded project
+- [x] `node scripts/vibe-check.mjs` against the scaffolded project exits 0
+- [x] `npm test` covers bootstrap, empty scans, exact traceability rows, and a clean pass
+- [x] README opens with the tagline and a clear positioning statement
+- [x] CUSTOMIZING.md explains how to extend without modifying core
+- [x] REBUILD-PROMPT.md exists and is self-contained
 
 ---
 
 ## 9. Open Questions for Calvin
 
-1. **License:** MIT (assumed). Confirm or change.
-2. **GitHub Copilot only for v1**, or also include `AGENTS.md` (Cursor/Claude Code) parallel? — recommend Copilot-only for v1, document the pattern in CUSTOMIZING for users to replicate.
-3. **`init.mjs` interactivity:** full prompts, or also support a `--config path/to/answers.json` non-interactive mode? — recommend interactive only for v1.
-4. **Worked examples in EXAMPLES.md:** real screenshots from `ee-campaigns` (sanitized) or invented examples? — recommend sanitized real ones (more credible).
+1. **License:** resolved as MIT.
+2. **Agent support:** resolved with optional Copilot, Cursor, Claude Code, and `AGENTS.md` files.
+3. **`init.mjs` automation:** resolved with `--config` and `--target`.
+4. **Worked examples:** resolved with domain-neutral fictional examples.
 
 ---
 

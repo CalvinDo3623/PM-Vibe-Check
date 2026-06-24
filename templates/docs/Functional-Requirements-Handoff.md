@@ -1,4 +1,4 @@
-<!-- Vibe Check kit v1.0.0 — Functional Requirements Handoff template -->
+<!-- Vibe Check kit v1.1.0 - Functional Requirements Handoff template -->
 
 # Functional Requirements Handoff — {{PROJECT_NAME}}
 

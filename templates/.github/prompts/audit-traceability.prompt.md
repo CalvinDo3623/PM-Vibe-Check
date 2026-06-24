@@ -21,6 +21,9 @@ Group findings into:
 - **Missing REQ tags** — files in enforcement scope without any REQ ID comment
 - **Unknown REQ IDs** — REQ IDs in code that don't exist in requirements-index.json (typos or hallucinations)
 - **Missing traceability rows** — implemented REQs not appearing in Traceability.md
+- **Missing source mappings** — active source files or registered primary files not mapped exactly
+- **Registry integrity** — duplicate IDs, missing required fields, invalid statuses, or missing sources
+- **Requirement contract drift** — registry titles do not match REQUIREMENTS headings
 - **Status mismatches** — BRD inline status disagreeing with requirements-index.json
 - **Format violations** — DEC entries or Out-of-Scope entries missing required fields
 

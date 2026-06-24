@@ -1,6 +1,6 @@
 # Rebuild Prompt — Vibe Check for AI PMs
 
-> Paste this entire prompt into a fresh Copilot / Claude / Cursor chat to regenerate the kit from scratch on a different machine. The output should be functionally identical to v1.0.0.
+> Paste this entire prompt into a fresh Copilot / Claude / Cursor chat to regenerate the kit from scratch on a different machine. The output should be functionally identical to v1.1.0.
 
 ---
 
@@ -33,9 +33,11 @@ fork and customize.
 vibe-check/
 ├── README.md                          (public-facing, hook + install)
 ├── LICENSE                            (MIT)
-├── CHANGELOG.md                       (1.0.0 entry)
-├── manifest.json                      (name, version 1.0.0, schemaVersion 1)
-├── init.mjs                           (interactive bootstrap, zero deps)
+├── CHANGELOG.md                       (1.0.0 and 1.1.0 entries)
+├── manifest.json                      (name, version 1.1.0, schemaVersion 1)
+├── init.mjs                           (interactive/config-driven bootstrap, zero deps)
+├── package.json                       (runs the self-test)
+├── tests/self-test.mjs                (end-to-end regression test)
 ├── REBUILD-PROMPT.md                  (this prompt)
 ├── docs/
 │   ├── PHILOSOPHY.md                  (why living BRD + agent contract)
@@ -62,6 +64,7 @@ vibe-check/
     ├── scripts/vibe-check.mjs         (the enforcer — see CHECKS below)
     └── docs/
         ├── BRD.md
+        ├── PRD.md
         ├── REQUIREMENTS.md
         ├── Traceability.md
         ├── Decisions.md
@@ -75,8 +78,8 @@ vibe-check/
 
 Six numbered sections:
 
-  1. BRD-First Rule. Agent MUST read docs/BRD.md, docs/REQUIREMENTS.md, and
-     docs/requirements-index.json before implementing. If no REQ covers the
+  1. BRD-First Rule. Agent MUST read docs/BRD.md, docs/PRD.md,
+     docs/REQUIREMENTS.md, and docs/requirements-index.json before implementing. If no REQ covers the
      request, push back. Offer scope override or log to Out-of-Scope.md.
      Linked: REQ-GOV-001.
 
@@ -88,9 +91,10 @@ Six numbered sections:
      of these BEFORE writing code:
        a. requirements-index.json (add new REQ object)
        b. BRD.md (table row + Scope Changes log entry)
-       c. REQUIREMENTS.md (engineering detail)
-       d. Traceability.md (file mapping)
-       e. Decisions.md (DEC entry if architectural)
+       c. PRD.md (product workflow when user-visible)
+       d. REQUIREMENTS.md (engineering detail)
+       e. Traceability.md (exact file mapping)
+       f. Decisions.md (DEC entry if architectural)
      Confirm with user. THEN implement. Linked: REQ-GOV-002.
 
   4. Definition of Done. REQ tags present, Traceability updated, status
@@ -112,20 +116,18 @@ Pure Node.js (zero npm dependencies). Reads vibe-check.config.json from cwd.
 Exits 1 on failure, 0 on success. Supports --warn-only flag to convert
 failures to warnings.
 
-Performs these checks (each toggleable via config.checks.*):
+Performs configurable checks for:
 
-  Check 1: Every file under enforcement.roots (with matching extension) must
-           contain at least one valid REQ ID matching idPattern.
-  Check 2: Every REQ ID found in code must exist in requirements-index.json.
-  Check 3: Every REQ ID's CATEGORY portion must be in
-           requirements.categories (when requireKnownCategories is true).
-  Check 4: Implemented/active requirements must appear in Traceability.md
-           (warning by default).
-  Check 5: BRD inline "Status:" lines under "### REQ-..." headings must match
-           requirements-index.json statuses (normalize: implemented,
-           not-implemented, active, in-progress, approved).
-  Check 6: DEC-NNN entries in Decisions.md must include "Context", "Decision",
-           "Consequences" fields.
+  - Requirement tags on every enforced source file
+  - Registered IDs, categories, statuses, required registry fields, and duplicates
+  - Exact configured ID pattern during source scanning
+  - Existing registered primary source files
+  - Implemented requirement and exact source mappings on the correct Traceability.md row
+  - Registry title alignment with REQUIREMENTS.md headings
+  - BRD status alignment with requirements-index.json
+  - DEC-NNN Context / Decision / Consequences format
+  - Out-of-Scope date and reasoning format
+  - Empty enforcement scans at configurable error/warning/off severity
 
 Output: ANSI-colored grouped report (errors red, warnings yellow, summary
 counts at end). Skip noisy folders (node_modules, .next, .git, dist, build).
@@ -134,7 +136,7 @@ Glob support: `**` (any depth) and `*` (single segment).
 == CONFIG SCHEMA (vibe-check.config.json) ==
 
 {
-  "kitVersion": "1.0.0",
+  "kitVersion": "1.1.0",
   "enforcement": {
     "roots": ["src/**"],
     "fileExtensions": [".ts",".tsx",".js",".jsx"],
@@ -143,10 +145,13 @@ Glob support: `**` (any depth) and `*` (single segment).
   "requirements": {
     "indexPath": "docs/requirements-index.json",
     "categories": ["GOV","UX"],
-    "idPattern": "^REQ-[A-Z]+-\\d{3}$"
+    "idPattern": "^REQ-[A-Z]+-\\d{3}$",
+    "requiredFields": ["id","title","status","category"],
+    "implementedStatuses": ["implemented","active","complete"]
   },
   "docs": {
     "brd": "docs/BRD.md",
+    "prd": "docs/PRD.md",
     "requirements": "docs/REQUIREMENTS.md",
     "traceability": "docs/Traceability.md",
     "decisions": "docs/Decisions.md",
@@ -154,9 +159,19 @@ Glob support: `**` (any depth) and `*` (single segment).
     "accessibilityChecklist": "docs/Accessibility-Checklist.md"
   },
   "checks": {
+    "requireConfiguredDocs": true,
     "requireTraceabilityForImplemented": true,
+    "requireSourceTraceability": true,
+    "requirePrimarySourceTraceability": true,
+    "requireSourceFilesExist": true,
+    "requireRequirementHeadings": true,
     "requireBrdJsonStatusMatch": true,
+    "brdJsonStatusSeverity": "error",
     "requireDecisionFormat": true,
+    "decisionFormatSeverity": "error",
+    "requireOutOfScopeFormat": true,
+    "outOfScopeFormatSeverity": "error",
+    "emptyEnforcementSeverity": "warning",
     "requireKnownCategories": true
   }
 }
@@ -165,7 +180,7 @@ Glob support: `**` (any depth) and `*` (single segment).
 
 {
   "schemaVersion": 1,
-  "kitVersion": "1.0.0",
+  "kitVersion": "1.1.0",
   "categories": ["GOV","UX"],
   "requirements": [
     { "id":"REQ-GOV-001", "title":"BRD-First Rule",
@@ -188,19 +203,23 @@ Glob support: `**` (any depth) and `*` (single segment).
 
 == init.mjs BEHAVIOR ==
 
-Interactive bootstrap (Node 18+, no deps, uses readline/promises).
+Interactive or config-driven bootstrap (Node 18+, no runtime deps).
 
-  - Detects target = process.cwd(); errors if cwd === kit root.
+  - Detects target = process.cwd(), or accepts `--target`.
+  - Accepts `--config path/to/answers.json` for repeatable non-interactive setup.
+  - Accepts piped newline-delimited answers without terminating between prompts.
   - Prompts: project name (default = folder name), project type (default
     "prototype"), enforcement roots (comma-separated globs, default "src/**"),
-    extra REQ categories (comma-separated, default empty).
+    extra REQ categories (comma-separated, default empty), and enforcement mode
+    (manual/build/strict).
   - For each agent file (Copilot, Cursor, Claude, AGENTS) asks y/n.
   - Asks y/n for: GH Action workflow, husky pre-commit, overwrite existing.
   - Walks templates/, copies to target with placeholder substitution
     ({{PROJECT_NAME}}, {{PROJECT_TYPE}}, {{TODAY}}).
   - Generates vibe-check.config.json from answers.
   - Updates docs/requirements-index.json categories array if present.
-  - Patches package.json if present: adds "vibe-check": "node scripts/vibe-check.mjs".
+  - Patches package.json if present: always adds "vibe-check"; build mode also
+    gates build; strict mode gates existing dev, build, type-check, and test scripts.
   - Prints next-steps checklist.
 
 == PROMPT TEMPLATES (templates/.github/prompts/*.prompt.md) ==
@@ -218,12 +237,15 @@ Each is a markdown file with YAML frontmatter `description: ...`.
 
 == LIVING DOCS (templates/docs/*) ==
 
-Each has `<!-- Vibe Check kit v1.0.0 -->` header and {{PROJECT_NAME}} title.
+Each has `<!-- Vibe Check kit v1.1.0 -->` header and {{PROJECT_NAME}} title.
 
   BRD.md — sections: Project Intent, Project Type, In Scope, Out of Scope,
            Functional Requirements (table + per-REQ status block for the 5
            seeded REQs), Non-Functional Constraints, Scope Changes
            (Append-Only) table, Glossary.
+
+  PRD.md — product summary, users and jobs, primary workflows, product
+           behavior, acceptance baseline, and prototype limitations.
 
   REQUIREMENTS.md — engineering specs grouped by category. Pre-populated with
                     detailed entries for REQ-GOV-001/002/003 and
@@ -274,6 +296,7 @@ status & maintenance honesty, license, credits.
   [ ] node init.mjs against an empty test directory produces a working
       scaffolded project
   [ ] node scripts/vibe-check.mjs against the scaffolded project exits 0
+  [ ] npm test exercises bootstrap, empty scans, exact traceability rows, and a clean pass
   [ ] README opens with tagline and clear positioning
   [ ] CUSTOMIZING.md explains extension without modifying core
   [ ] All four agent files contain functionally equivalent rules
@@ -286,7 +309,7 @@ Build the kit. Use this spec verbatim. Do not improvise structure or naming.
 
 ## After regenerating
 
-1. Run `node init.mjs` against a throwaway test folder to verify the script works end to end.
+1. Run `npm test` to verify bootstrap and enforcement end to end.
 2. Diff the generated files against the spec sections above to catch regressions.
 3. Update `manifest.json` and `CHANGELOG.md` if you add anything new.
 4. Push to your personal GitHub. Pick a repo name (recommended: `vibe-check` or `vibe-check-for-ai-pms`).

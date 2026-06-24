@@ -28,7 +28,7 @@ Best if you don't want to run scripts or you're not familiar with Node.
        workflows/vibe-check.yml
      .husky/pre-commit
      docs/
-       BRD.md, REQUIREMENTS.md, Traceability.md, Decisions.md,
+       BRD.md, PRD.md, REQUIREMENTS.md, Traceability.md, Decisions.md,
        Out-of-Scope.md, Accessibility-Checklist.md,
        Functional-Requirements-Handoff.md, requirements-index.json
      scripts/vibe-check.mjs
@@ -64,19 +64,52 @@ Best if you want everything wired up automatically. Requires Node.js 18+.
    - Project name
    - Project type (prototype / internal-tool / other)
    - Folders that need REQ tags (default: `src/**`)
+   - Enforcement mode (manual / build / strict)
    - Which agent tools you use (Copilot, Cursor, Claude Code)
    - Install GitHub Action? (y/n)
    - Install husky pre-commit? (y/n)
 4. **Done.** The script copies templates, fills placeholders, generates your config, and prints a next-steps checklist.
+
+### Repeatable non-interactive install
+
+Create an answers file:
+
+```json
+{
+  "projectName": "My Project",
+  "projectType": "prototype",
+  "enforcementRoots": ["src/**"],
+  "extraCategories": ["APP"],
+  "enforcementMode": "strict",
+  "installCopilot": true,
+  "installCursor": false,
+  "installClaude": false,
+  "installAgents": true,
+  "installWorkflow": true,
+  "installHusky": false,
+  "overwrite": false
+}
+```
+
+Then run:
+
+```bash
+node /path/to/vibe-check/init.mjs \
+  --config ./vibe-check.answers.json \
+  --target /path/to/project
+```
+
+Relative config paths resolve from the current directory. `--target` is optional and defaults to the current directory.
 
 ---
 
 ## After install — the first 10 minutes
 
 1. **Open `docs/BRD.md`** and write your project's intent. Even one paragraph is enough to start.
-2. **Add your first real REQ to `docs/requirements-index.json`.** Use the seeded `REQ-GOV-001/002/003` as templates.
-3. **Open a chat with your AI agent** and ask it to read `.github/copilot-instructions.md` (or whichever file applies). It will pick up the contract automatically on subsequent turns.
-4. **Try it.** Ask the agent to build something not in the BRD. Watch it push back. That's the kit working.
+2. **Open `docs/PRD.md`** and describe the initial workflow and acceptance baseline.
+3. **Add your first real REQ to `docs/requirements-index.json`.** Use the seeded `REQ-GOV-001/002/003` as templates.
+4. **Open a chat with your AI agent** and ask it to read `.github/copilot-instructions.md` (or whichever file applies). It will pick up the contract automatically on subsequent turns.
+5. **Try it.** Ask the agent to build something not in the BRD. Watch it push back. That's the kit working.
 
 ---
 
@@ -88,7 +121,7 @@ Run the enforcer:
 node scripts/vibe-check.mjs
 ```
 
-Expected on a fresh install: it should pass (only governance REQs exist, no enforced source files yet). As you add code, the script will fail until you add REQ tags.
+Expected on a fresh install: it exits successfully with a warning when no files match the configured enforcement roots. This prevents a zero-file scan from looking fully governed. As you add code, the script will fail until you add REQ tags and exact traceability mappings.
 
 ---
 
